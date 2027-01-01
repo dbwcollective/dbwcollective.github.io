@@ -3,17 +3,43 @@ import { clamp, drawArt, firstLetters, hasArt, photoRoom } from './symbol-art.js
 const page = document.documentElement;
 
 // The binder page on the home page: tap a card to collect it.
-const pockets = [...document.querySelectorAll('.pocket')];
+const isCollected = (pocket) => pocket.getAttribute('aria-pressed') === 'true';
+const collect = (pocket, have) => pocket.setAttribute('aria-pressed', String(have));
+const pockets = [...document.querySelectorAll('.binder .pocket')];
 const showProgress = () => {
-  const done = pockets.filter((pocket) => pocket.getAttribute('aria-pressed') === 'true').length;
+  const done = pockets.filter(isCollected).length;
   document.querySelector('.binder .ring-done').style.strokeDasharray = `${done} 9`;
   document.querySelector('[data-percent]').textContent = `${Math.round((done / pockets.length) * 100)}%`;
-  document.querySelector('[data-count]').textContent = `${done} of ${pockets.length} cards collected`;
+  document.querySelector('.binder [data-count]').textContent = `${done} of ${pockets.length} cards collected`;
 };
 pockets.forEach((pocket) => pocket.addEventListener('click', () => {
-  pocket.setAttribute('aria-pressed', String(pocket.getAttribute('aria-pressed') !== 'true'));
+  collect(pocket, !isCollected(pocket));
   showProgress();
 }));
+
+// Two phones with one collection: what is tapped on one shows up on the other.
+const phones = [...document.querySelectorAll('.shared .screen')].map((phone) => ({
+  cards: [...phone.querySelectorAll('.pocket')],
+  count: phone.querySelector('[data-count]'),
+  status: phone.querySelector('[data-sync]'),
+}));
+const show = (phone, index, have, status) => {
+  collect(phone.cards[index], have);
+  phone.count.textContent = `${phone.cards.filter(isCollected).length} / ${phone.cards.length} cards`;
+  phone.status.textContent = status;
+};
+const newest = []; // The latest tap on each card wins, as it does in the app.
+let waiting = 0;
+phones.forEach((phone) => phone.cards.forEach((pocket, index) => pocket.addEventListener('click', () => {
+  const have = !isCollected(pocket);
+  newest[index] = have;
+  waiting += 1;
+  show(phone, index, have, 'Syncing…');
+  setTimeout(() => {
+    waiting -= 1;
+    phones.forEach((other) => show(other, index, newest[index], waiting ? 'Syncing…' : 'Up to date'));
+  }, 700);
+})));
 
 // The theme colors really do change the page.
 const swatches = [...document.querySelectorAll('.swatches button')];

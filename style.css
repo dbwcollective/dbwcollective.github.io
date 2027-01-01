@@ -100,6 +100,11 @@ span.store { padding: 0.35rem 0.9rem; border: 1.5px solid var(--line); border-ra
 .pocket[aria-pressed="false"] .card { opacity: 0.16; filter: grayscale(1); transform: scale(0.95); }
 .pocket:active .card { transform: scale(0.95); }
 
+/* The same cards on two phones */
+.screen .pockets { grid-template-columns: repeat(2, 1fr); margin-top: 0.9rem; }
+.synced { display: flex; align-items: center; gap: 0.7rem; line-height: 1.35; }
+.synced .icon { width: 1.5rem; height: 1.5rem; color: var(--accent); }
+
 /* Completion symbols */
 .sprite { display: none; }
 .mark { width: 62%; fill: currentColor; }
