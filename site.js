@@ -18,6 +18,13 @@ swatches.forEach((swatch) => swatch.addEventListener('click', () => {
   swatches.forEach((other) => other.setAttribute('aria-pressed', String(other === swatch)));
 }));
 
+// So do the symbols: the one you pick marks every collected card.
+const symbols = [...document.querySelectorAll('.symbols button')];
+symbols.forEach((symbol) => symbol.addEventListener('click', () => {
+  document.querySelectorAll('.mine use').forEach((use) => use.setAttribute('href', `#symbol-${symbol.dataset.symbol}`));
+  symbols.forEach((other) => other.setAttribute('aria-pressed', String(other === symbol)));
+}));
+
 // The support form writes an email. Nothing is sent from the page itself.
 document.querySelector('form[data-mail]')?.addEventListener('submit', (event) => {
   event.preventDefault();
